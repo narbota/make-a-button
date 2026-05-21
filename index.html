@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Make A Button</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%232e7d32'/><circle cx='50' cy='50' r='40' fill='%234caf50'/><ellipse cx='50' cy='38' rx='22' ry='10' fill='%2381c784' opacity='0.5'/></svg>">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #1a1a2e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: 'Segoe UI', sans-serif;
+      gap: 28px;
+      padding: 40px;
+    }
+
+    #lang-picker {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      justify-content: center; max-width: 360px;
+    }
+    .lang-flag {
+      font-size: 1.8rem; background: #16213e;
+      border: 2px solid transparent; border-radius: 12px;
+      padding: 6px 10px; cursor: pointer;
+      transition: border-color 0.2s, transform 0.1s;
+    }
+    .lang-flag:hover  { transform: scale(1.15); }
+    .lang-flag.active { border-color: #e94560; }
+
+    #login-screen {
+      display: flex; flex-direction: column;
+      align-items: center; gap: 18px; width: 100%;
+    }
+    #login-screen h1 { color: white; font-size: 2.8rem; letter-spacing: 4px; }
+    #login-subtitle  { color: #a0a0c0; font-size: 1rem; text-align: center; }
+
+    .login-field { display: flex; flex-direction: column; gap: 6px; width: 280px; }
+    .login-field label { color: #a0a0c0; font-size: 0.9rem; }
+    .login-field input {
+      padding: 14px 18px; font-size: 1.1rem; border: none;
+      border-radius: 12px; background: #16213e; color: white; outline: none;
+    }
+    .login-field input::placeholder { color: #555; }
+
+    .login-btns { display: flex; gap: 12px; margin-top: 4px; }
+    #login-btn, #signup-btn {
+      padding: 14px 28px; font-size: 1.1rem; font-weight: bold;
+      border: none; border-radius: 12px; color: white;
+      cursor: pointer; transition: background 0.2s, transform 0.1s;
+    }
+    #login-btn        { background: #e94560; }
+    #login-btn:hover  { background: #c73652; transform: scale(1.05); }
+    #signup-btn       { background: #0f3460; }
+    #signup-btn:hover { background: #1a4a8a; transform: scale(1.05); }
+
+    #login-error   { color: #e94560; font-size: 0.9rem; min-height: 20px; text-align: center; }
+    #login-success { color: #4caf50; font-size: 0.9rem; min-height: 20px; text-align: center; }
+
+    #app { display: none; flex-direction: column; align-items: center; gap: 32px; width: 100%; }
+
+    #top-bar {
+      position: fixed; top: 16px; left: 0; right: 0;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 20px; pointer-events: none;
+    }
+    #top-bar > * { pointer-events: all; }
+
+    #top-left-controls { display: flex; align-items: center; gap: 10px; }
+
+    #app-lang-select {
+      padding: 8px 12px; font-size: 1rem; border: none;
+      border-radius: 10px; background: #16213e; color: white;
+      cursor: pointer; outline: none;
+    }
+    #app-lang-select option { background: #16213e; }
+
+    #mic-btn {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 2px solid #555; background: #16213e; color: white;
+      font-size: 1.2rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    #mic-btn.recording {
+      border-color: #e94560; background: #e94560;
+      animation: pulse-mic 0.8s infinite alternate;
+    }
+    @keyframes pulse-mic {
+      from { box-shadow: 0 0 4px #e94560; }
+      to   { box-shadow: 0 0 20px #e94560; }
+    }
+
+    #user-bar { display: flex; align-items: center; gap: 10px; }
+    #user-label { color: #a0a0c0; font-size: 0.95rem; }
+    #logout-btn {
+      padding: 6px 14px; font-size: 0.85rem; border: none;
+      border-radius: 8px; background: #16213e; color: #a0a0c0;
+      cursor: pointer; transition: background 0.2s;
+    }
+    #logout-btn:hover { background: #0f3460; color: white; }
+
+    h1 { color: white; font-size: 3rem; letter-spacing: 4px; }
+
+    #maker { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: center; }
+
+    #word-input {
+      padding: 14px 20px; font-size: 1.2rem; border: none;
+      border-radius: 12px; outline: none;
+      background: #16213e; color: white; width: 260px;
+    }
+    #word-input::placeholder { color: #555; }
+
+    #add-btn {
+      width: 120px; height: 120px; font-size: 0.95rem; font-weight: bold;
+      border: none; border-radius: 50%; background: #e94560; color: white;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      text-align: center; padding: 10px; flex-shrink: 0;
+      transition: background 0.2s, transform 0.1s;
+    }
+    #add-btn:hover { background: #c73652; transform: scale(1.05); }
+
+    #status { font-size: 1rem; color: #f5c518; font-weight: bold; min-height: 24px; text-align: center; }
+
+    #word-display {
+      font-size: 3rem; font-weight: bold;
+      color: #f5c518; min-height: 60px; letter-spacing: 2px;
+    }
+
+    #buttons {
+      display: flex; flex-wrap: wrap; gap: 20px;
+      justify-content: center; align-items: flex-start; max-width: 660px;
+    }
+
+    .butten-wrap { position: relative; width: 120px; height: 120px; flex-shrink: 0; }
+    .butten {
+      width: 120px; height: 120px; border-radius: 50%; border: none;
+      cursor: pointer; color: white; font-size: 0.9rem; font-weight: bold;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center; word-break: break-word; padding: 10px;
+      transition: transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    }
+    .butten:active { transform: scale(0.92); }
+    .butten:hover  { box-shadow: 0 0 22px rgba(255,255,255,0.3); }
+
+    .butten-wrap:hover .remove-x { opacity: 1; }
+    .remove-x {
+      position: absolute; top: 2px; left: 2px;
+      width: 24px; height: 24px; background: #e94560; color: white;
+      border: none; border-radius: 50%; font-size: 0.75rem; font-weight: bold;
+      cursor: pointer; opacity: 0; transition: opacity 0.2s;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    #hint { color: #555; font-size: 0.9rem; text-align: center; }
+  </style>
+</head>
+<body>
+
+  <!-- Login Screen -->
+  <div id="login-screen">
+    <div id="lang-picker"></div>
+    <h1>BUTTENS</h1>
+    <div id="login-subtitle"></div>
+    <div class="login-field">
+      <label id="label-username"></label>
+      <input id="login-username" type="text" maxlength="20" />
+    </div>
+    <div class="login-field">
+      <label id="label-code"></label>
+      <input id="login-code" type="password" maxlength="20" />
+    </div>
+    <div id="login-error"></div>
+    <div id="login-success"></div>
+    <div class="login-btns">
+      <button id="login-btn"></button>
+      <button id="signup-btn"></button>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="app">
+    <div id="top-bar">
+      <div id="top-left-controls">
+        <select id="app-lang-select"></select>
+        <button id="mic-btn" title="">🎤</button>
+      </div>
+      <div id="user-bar">
+        <div id="user-label"></div>
+        <button id="logout-btn"></button>
+      </div>
+    </div>
+
+    <h1>BUTTENS</h1>
+    <div id="maker">
+      <input id="word-input" type="text" maxlength="30" dir="auto" />
+      <button id="add-btn"></button>
+    </div>
+    <div id="status"></div>
+    <div id="word-display" dir="auto"></div>
+    <input id="search-input" type="text" dir="auto" placeholder="🔍 Search buttens…"
+      style="padding:10px 18px; font-size:1rem; border:none; border-radius:12px;
+             background:#16213e; color:white; outline:none; width:260px; display:none;" />
+    <div id="buttons"></div>
+    <div id="hint"></div>
+  </div>
+
+  <script>
+    const LANGS = [
+      { code:'en-US', flag:'🇺🇸', name:'English' },
+      { code:'fr-FR', flag:'🇫🇷', name:'Français' },
+      { code:'es-ES', flag:'🇪🇸', name:'Español' },
+      { code:'de-DE', flag:'🇩🇪', name:'Deutsch' },
+      { code:'it-IT', flag:'🇮🇹', name:'Italiano' },
+      { code:'pt-BR', flag:'🇧🇷', name:'Português' },
+      { code:'ja-JP', flag:'🇯🇵', name:'日本語' },
+      { code:'zh-CN', flag:'🇨🇳', name:'中文' },
+      { code:'ar-SA', flag:'🇸🇦', name:'العربية' },
+      { code:'ru-RU', flag:'🇷🇺', name:'Русский' },
+    ];
+
+    const T = {
+      'en-US': {
+        subtitle:'Enter your username and code to get started',
+        labelUser:'Username', labelCode:'Code',
+        placeholderUser:'e.g. lily', placeholderCode:'e.g. 123',
+        loginBtn:'Log in', signupBtn:'Sign up',
+        errEmpty:'Please enter your username and code.',
+        errNotFound:'Username or code not found. Please sign up first.',
+        errExists:'That username and code already exist. Log in instead!',
+        successSignup:'Account created! Welcome, {name}!',
+        hi:'Hi, {name}!', logoutBtn:'Log out',
+        wordPlaceholder:'Type a word...',
+        makeButten:'Make Butten',
+        hint:'Type a word and press Make Butten',
+        micRecord:'Record my voice',
+        micRecording:'Recording… tap to stop',
+        sayWord:'Say the word now 🎤',
+        hello:'Hello',
+      },
+      'fr-FR': {
+        subtitle:'Entrez votre nom d\'utilisateur et votre code',
+        labelUser:'Nom d\'utilisateur', labelCode:'Code',
+        placeholderUser:'ex. lily', placeholderCode:'ex. 123',
+        loginBtn:'Se connecter', signupBtn:'S\'inscrire',
+        errEmpty:'Veuillez entrer votre nom et votre code.',
+        errNotFound:'Nom ou code introuvable. Inscrivez-vous d\'abord.',
+        errExists:'Ce nom et code existent déjà. Connectez-vous !',
+        successSignup:'Compte créé ! Bienvenue, {name} !',
+        hi:'Bonjour, {name} !', logoutBtn:'Se déconnecter',
+        wordPlaceholder:'Tapez un mot...',
+        makeButten:'Créer Butten',
+        hint:'Tapez un mot et appuyez sur Créer Butten',
+        micRecord:'Enregistrer ma voix',
+        micRecording:'Enregistrement… touchez pour arrêter',
+        sayWord:'Dites le mot maintenant 🎤',
+        hello:'Bonjour',
+      },
+      'es-ES': {
+        subtitle:'Ingresa tu nombre de usuario y código',
+        labelUser:'Nombre de usuario', labelCode:'Código',
+        placeholderUser:'ej. lily', placeholderCode:'ej. 123',
+        loginBtn:'Iniciar sesión', signupBtn:'Registrarse',
+        errEmpty:'Por favor ingresa tu nombre y código.',
+        errNotFound:'Nombre o código no encontrado. Regístrate primero.',
+        errExists:'Ese nombre y código ya existen. ¡Inicia sesión!',
+        successSignup:'¡Cuenta creada! Bienvenido/a, {name}!',
+        hi:'¡Hola, {name}!', logoutBtn:'Cerrar sesión',
+        wordPlaceholder:'Escribe una palabra...',
+        makeButten:'Crear Butten',
+        hint:'Escribe una palabra y presiona Crear Butten',
+        micRecord:'Grabar mi voz',
+        micRecording:'Grabando… toca para detener',
+        sayWord:'Di la palabra ahora 🎤',
+        hello:'Hola',
+      },
+      'de-DE': {
+        subtitle:'Benutzername und Code eingeben',
+        labelUser:'Benutzername', labelCode:'Code',
+        placeholderUser:'z.B. lily', placeholderCode:'z.B. 123',
+        loginBtn:'Anmelden', signupBtn:'Registrieren',
+        errEmpty:'Bitte Benutzername und Code eingeben.',
+        errNotFound:'Benutzername oder Code nicht gefunden. Bitte registrieren.',
+        errExists:'Dieser Benutzername und Code existieren bereits. Anmelden!',
+        successSignup:'Konto erstellt! Willkommen, {name}!',
+        hi:'Hallo, {name}!', logoutBtn:'Abmelden',
+        wordPlaceholder:'Ein Wort eingeben...',
+        makeButten:'Butten erstellen',
+        hint:'Wort eingeben und Butten erstellen drücken',
+        micRecord:'Stimme aufnehmen',
+        micRecording:'Aufnahme… zum Stoppen tippen',
+        sayWord:'Sag das Wort jetzt 🎤',
+        hello:'Hallo',
+      },
+      'it-IT': {
+        subtitle:'Inserisci il tuo nome utente e codice',
+        labelUser:'Nome utente', labelCode:'Codice',
+        placeholderUser:'es. lily', placeholderCode:'es. 123',
+        loginBtn:'Accedi', signupBtn:'Registrati',
+        errEmpty:'Inserisci il tuo nome e codice.',
+        errNotFound:'Nome o codice non trovato. Registrati prima.',
+        errExists:'Quel nome e codice esistono già. Accedi!',
+        successSignup:'Account creato! Benvenuto/a, {name}!',
+        hi:'Ciao, {name}!', logoutBtn:'Esci',
+        wordPlaceholder:'Scrivi una parola...',
+        makeButten:'Crea Butten',
+        hint:'Scrivi una parola e premi Crea Butten',
+        micRecord:'Registra la mia voce',
+        micRecording:'Registrazione… tocca per fermare',
+        sayWord:'Di\' la parola adesso 🎤',
+        hello:'Ciao',
+      },
+      'pt-BR': {
+        subtitle:'Digite seu nome de usuário e código',
+        labelUser:'Nome de usuário', labelCode:'Código',
+        placeholderUser:'ex. lily', placeholderCode:'ex. 123',
+        loginBtn:'Entrar', signupBtn:'Cadastrar',
+        errEmpty:'Por favor, insira seu nome e código.',
+        errNotFound:'Nome ou código não encontrado. Cadastre-se primeiro.',
+        errExists:'Esse nome e código já existem. Faça login!',
+        successSignup:'Conta criada! Bem-vindo/a, {name}!',
+        hi:'Olá, {name}!', logoutBtn:'Sair',
+        wordPlaceholder:'Digite uma palavra...',
+        makeButten:'Criar Butten',
+        hint:'Digite uma palavra e pressione Criar Butten',
+        micRecord:'Gravar minha voz',
+        micRecording:'Gravando… toque para parar',
+        sayWord:'Diga a palavra agora 🎤',
+        hello:'Olá',
+      },
+      'ja-JP': {
+        subtitle:'ユーザー名とコードを入力してください',
+        labelUser:'ユーザー名', labelCode:'コード',
+        placeholderUser:'例: lily', placeholderCode:'例: 123',
+        loginBtn:'ログイン', signupBtn:'登録',
+        errEmpty:'ユーザー名とコードを入力してください。',
+        errNotFound:'ユーザー名またはコードが見つかりません。登録してください。',
+        errExists:'そのユーザー名とコードはすでに存在します。ログインしてください！',
+        successSignup:'アカウントが作成されました！ようこそ、{name}さん！',
+        hi:'{name}さん、こんにちは！', logoutBtn:'ログアウト',
+        wordPlaceholder:'言葉を入力...',
+        makeButten:'ボタンを作る',
+        hint:'言葉を入力してボタンを作るを押してください',
+        micRecord:'声を録音する',
+        micRecording:'録音中… タップして停止',
+        sayWord:'今、言葉を言ってください 🎤',
+        hello:'こんにちは',
+      },
+      'zh-CN': {
+        subtitle:'输入您的用户名和密码',
+        labelUser:'用户名', labelCode:'密码',
+        placeholderUser:'例如: lily', placeholderCode:'例如: 123',
+        loginBtn:'登录', signupBtn:'注册',
+        errEmpty:'请输入用户名和密码。',
+        errNotFound:'用户名或密码未找到。请先注册。',
+        errExists:'该用户名和密码已存在。请登录！',
+        successSignup:'账户已创建！欢迎，{name}！',
+        hi:'你好，{name}！', logoutBtn:'退出登录',
+        wordPlaceholder:'输入一个词...',
+        makeButten:'创建按钮',
+        hint:'输入一个词，然后按创建按钮',
+        micRecord:'录制我的声音',
+        micRecording:'录音中… 点击停止',
+        sayWord:'现在说出这个词 🎤',
+        hello:'你好',
+      },
+      'ar-SA': {
+        subtitle:'أدخل اسم المستخدم والرمز',
+        labelUser:'اسم المستخدم', labelCode:'الرمز',
+        placeholderUser:'مثال: lily', placeholderCode:'مثال: 123',
+        loginBtn:'تسجيل الدخول', signupBtn:'إنشاء حساب',
+        errEmpty:'يرجى إدخال اسم المستخدم والرمز.',
+        errNotFound:'اسم المستخدم أو الرمز غير موجود. يرجى التسجيل أولاً.',
+        errExists:'اسم المستخدم والرمز موجودان بالفعل. سجّل دخولك!',
+        successSignup:'تم إنشاء الحساب! مرحباً، {name}!',
+        hi:'مرحباً، {name}!', logoutBtn:'تسجيل الخروج',
+        wordPlaceholder:'...اكتب كلمة',
+        makeButten:'إنشاء زر',
+        hint:'اكتب كلمة واضغط إنشاء زر',
+        micRecord:'تسجيل صوتي',
+        micRecording:'...جارٍ التسجيل — انقر للإيقاف',
+        sayWord:'قل الكلمة الآن 🎤',
+        hello:'مرحبا',
+      },
+      'ru-RU': {
+        subtitle:'Введите имя пользователя и код',
+        labelUser:'Имя пользователя', labelCode:'Код',
+        placeholderUser:'напр. lily', placeholderCode:'напр. 123',
+        loginBtn:'Войти', signupBtn:'Зарегистрироваться',
+        errEmpty:'Пожалуйста, введите имя и код.',
+        errNotFound:'Имя или код не найдены. Сначала зарегистрируйтесь.',
+        errExists:'Такое имя и код уже существуют. Войдите!',
+        successSignup:'Аккаунт создан! Добро пожаловать, {name}!',
+        hi:'Привет, {name}!', logoutBtn:'Выйти',
+        wordPlaceholder:'Введите слово...',
+        makeButten:'Создать кнопку',
+        hint:'Введите слово и нажмите Создать кнопку',
+        micRecord:'Записать мой голос',
+        micRecording:'Запись… нажмите чтобы остановить',
+        sayWord:'Скажите слово сейчас 🎤',
+        hello:'Привет',
+      },
+    };
+
+    // ── Elements ──
+    const loginScreen   = document.getElementById('login-screen');
+    const app           = document.getElementById('app');
+    const loginUsername = document.getElementById('login-username');
+    const loginCode     = document.getElementById('login-code');
+    const loginBtn      = document.getElementById('login-btn');
+    const signupBtn     = document.getElementById('signup-btn');
+    const loginError    = document.getElementById('login-error');
+    const loginSuccess  = document.getElementById('login-success');
+    const logoutBtn     = document.getElementById('logout-btn');
+    const input         = document.getElementById('word-input');
+    const addBtn        = document.getElementById('add-btn');
+    const display       = document.getElementById('word-display');
+    const container     = document.getElementById('buttons');
+    const hint          = document.getElementById('hint');
+    const status        = document.getElementById('status');
+    const appLangSelect = document.getElementById('app-lang-select');
+    const micBtn        = document.getElementById('mic-btn');
+
+    // Pick best supported audio format
+    const MIME = (() => {
+      for (const t of ['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4','']) {
+        if (!t || MediaRecorder.isTypeSupported(t)) return t;
+      }
+      return '';
+    })();
+
+    const colors = ['#e94560','#0f3460','#4caf50','#9c27b0','#00bcd4','#ff9800','#e91e63','#3f51b5'];
+    let colorIndex  = 0;
+    let currentLang = 'en-US';
+    let currentUser = null;
+    let storageKey  = null;
+    let activeRec    = null;
+    let activeStream = null;
+    const micChunks  = [];
+
+    // ── Voice storage (persists across refreshes) ──
+    function voiceKey(word) { return storageKey + '_v_' + word.toLowerCase(); }
+
+    function saveVoice(word, blob) {
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = () => { localStorage.setItem(voiceKey(word), reader.result); resolve(); };
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function loadVoice(word) {
+      return storageKey ? (localStorage.getItem(voiceKey(word)) || null) : null;
+    }
+
+    // ── Build language picker ──
+    const langPicker = document.getElementById('lang-picker');
+    LANGS.forEach(l => {
+      const btn = document.createElement('button');
+      btn.className = 'lang-flag';
+      btn.textContent = l.flag;
+      btn.title = l.name;
+      btn.dataset.code = l.code;
+      btn.addEventListener('click', () => setLang(l.code, true));
+      langPicker.appendChild(btn);
+    });
+
+    LANGS.forEach(l => {
+      const opt = document.createElement('option');
+      opt.value = l.code;
+      opt.textContent = l.flag + ' ' + l.name;
+      appLangSelect.appendChild(opt);
+    });
+    appLangSelect.addEventListener('change', () => setLang(appLangSelect.value, true));
+
+    function t(key, vars = {}) {
+      let str = (T[currentLang] || T['en-US'])[key] || T['en-US'][key] || '';
+      Object.entries(vars).forEach(([k, v]) => { str = str.replace(`{${k}}`, v); });
+      return str;
+    }
+
+    function sayHello(code) {
+      const word = (T[code] || T['en-US']).hello;
+      if (!word) return;
+      const u = new SpeechSynthesisUtterance(word);
+      u.lang = code; u.rate = 0.9;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    }
+
+    function setLang(code, speak = false) {
+      currentLang = code;
+      document.querySelectorAll('.lang-flag').forEach(b => {
+        b.classList.toggle('active', b.dataset.code === code);
+      });
+      appLangSelect.value = code;
+      input.lang = code;
+      applyTranslations();
+      if (speak) sayHello(code);
+    }
+
+    function applyTranslations() {
+      document.getElementById('login-subtitle').textContent = t('subtitle');
+      document.getElementById('label-username').textContent = t('labelUser');
+      document.getElementById('label-code').textContent     = t('labelCode');
+      loginUsername.placeholder = t('placeholderUser');
+      loginCode.placeholder     = t('placeholderCode');
+      loginBtn.textContent      = t('loginBtn');
+      signupBtn.textContent     = t('signupBtn');
+      hint.textContent          = t('hint');
+      input.placeholder         = t('wordPlaceholder');
+      logoutBtn.textContent     = t('logoutBtn');
+      addBtn.textContent        = t('makeButten');
+      const isRecording = activeRec && activeRec.state === 'recording';
+      micBtn.title = isRecording ? t('micRecording') : t('micRecord');
+      if (currentUser) {
+        document.getElementById('user-label').textContent = t('hi', { name: currentUser });
+      }
+    }
+
+    setLang('en-US');
+
+    // ── Login / Signup ──
+    function getKey(u, c) { return `buttens_${u}_${c}`; }
+    function clearMessages() { loginError.textContent = ''; loginSuccess.textContent = ''; }
+
+    function enterApp(username, key) {
+      currentUser = username;
+      storageKey  = key;
+      loginScreen.style.display = 'none';
+      app.style.display = 'flex';
+      loadSavedButens();
+      applyTranslations();
+    }
+
+    loginBtn.addEventListener('click', () => {
+      clearMessages();
+      const u = loginUsername.value.trim(), c = loginCode.value.trim();
+      if (!u || !c) { loginError.textContent = t('errEmpty'); return; }
+      const key = getKey(u, c);
+      if (localStorage.getItem(key) === null) { loginError.textContent = t('errNotFound'); return; }
+      enterApp(u, key);
+    });
+
+    signupBtn.addEventListener('click', () => {
+      clearMessages();
+      const u = loginUsername.value.trim(), c = loginCode.value.trim();
+      if (!u || !c) { loginError.textContent = t('errEmpty'); return; }
+      const key = getKey(u, c);
+      if (localStorage.getItem(key) !== null) { loginError.textContent = t('errExists'); return; }
+      localStorage.setItem(key, JSON.stringify([]));
+      loginSuccess.textContent = t('successSignup', { name: u });
+      setTimeout(() => enterApp(u, key), 800);
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      currentUser = null; storageKey = null;
+      container.innerHTML = ''; colorIndex = 0;
+      loginUsername.value = ''; loginCode.value = '';
+      clearMessages();
+      app.style.display = 'none';
+      loginScreen.style.display = 'flex';
+    });
+
+    loginUsername.addEventListener('keydown', e => { if (e.key === 'Enter') loginCode.focus(); });
+    loginCode.addEventListener('keydown',     e => { if (e.key === 'Enter') loginBtn.click(); });
+
+    // ── Save / Load ──
+    function saveButens() {
+      const data = Array.from(container.querySelectorAll('.butten-wrap')).map(w => ({
+        word: w.dataset.word, lang: w.dataset.lang, color: w.dataset.color,
+      }));
+      localStorage.setItem(storageKey, JSON.stringify(data));
+    }
+
+    function loadSavedButens() {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return;
+      try {
+        JSON.parse(raw).forEach(({ word, lang, color }) => spawnButten(word, lang, loadVoice(word), color, false));
+        if (container.children.length) { hint.style.display = 'none'; updateSearch(); }
+      } catch {}
+    }
+
+    // ── 🎤 Type a word → press 🎤 → say it → press 🎤 again → butten created with YOUR voice ──
+    micBtn.addEventListener('click', async () => {
+      // Second click = stop recording
+      if (activeRec && activeRec.state === 'recording') {
+        activeRec.stop();
+        return;
+      }
+
+      const word = input.value.trim();
+      if (!word) {
+        status.textContent = '👆 Type a word first, then press 🎤';
+        input.focus();
+        setTimeout(() => { status.textContent = ''; }, 2000);
+        return;
+      }
+
+      try {
+        micChunks.length = 0;
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        activeStream = stream;
+        const opts = MIME ? { mimeType: MIME } : {};
+        const rec = new MediaRecorder(stream, opts);
+        activeRec = rec;
+
+        rec.ondataavailable = e => { if (e.data.size > 0) micChunks.push(e.data); };
+        rec.onstop = async () => {
+          activeStream.getTracks().forEach(tk => tk.stop());
+          activeRec = null; activeStream = null;
+          micBtn.classList.remove('recording');
+          micBtn.title = t('micRecord');
+
+          const mimeType = MIME || 'audio/webm';
+          const blob = new Blob(micChunks, { type: mimeType });
+          const audioURL = URL.createObjectURL(blob);
+
+          // Save to localStorage so it survives refresh
+          await saveVoice(word, blob);
+
+          // Create the butten immediately with the live blob URL
+          status.textContent = '✅ "' + word + '" saved in your voice!';
+          setTimeout(() => { status.textContent = ''; }, 2000);
+          spawnButten(word, currentLang, audioURL);
+        };
+
+        rec.start();
+        micBtn.classList.add('recording');
+        micBtn.title = t('micRecording');
+        status.textContent = '🎤 Say "' + word + '"…';
+      } catch {
+        status.textContent = '🚫 Mic not available';
+      }
+    });
+
+    // ── Make Butten (uses saved voice if available, otherwise computer voice) ──
+    addBtn.addEventListener('click', () => {
+      const word = input.value.trim();
+      if (!word) return;
+      spawnButten(word, currentLang, loadVoice(word));
+    });
+
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') addBtn.click(); });
+
+    // ── Search ──
+    const searchInput = document.getElementById('search-input');
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      document.querySelectorAll('.butten-wrap').forEach(wrap => {
+        const match = !q || wrap.dataset.word.toLowerCase().includes(q);
+        wrap.style.display = match ? '' : 'none';
+      });
+    });
+
+    function updateSearch() {
+      const hasButens = container.children.length > 0;
+      searchInput.style.display = hasButens ? 'block' : 'none';
+    }
+
+    // ── Create butten ──
+    function spawnButten(word, lang, audioURL, savedColor, save = true) {
+      hint.style.display = 'none';
+      const color = savedColor || colors[colorIndex++ % colors.length];
+
+      const wrap = document.createElement('div');
+      wrap.className     = 'butten-wrap';
+      wrap.dataset.word  = word;
+      wrap.dataset.lang  = lang;
+      wrap.dataset.color = color;
+
+      const btn = document.createElement('button');
+      btn.className        = 'butten';
+      btn.textContent      = word;
+      btn.setAttribute('dir', 'auto');
+      btn.style.background = color;
+
+      function speak() {
+        const u = new SpeechSynthesisUtterance(word);
+        u.lang = lang; u.rate = 0.9;
+        speechSynthesis.cancel();
+        speechSynthesis.speak(u);
+      }
+
+      btn.addEventListener('click', () => {
+        display.textContent = word;
+        if (audioURL) {
+          const audio = new Audio(audioURL);
+          audio.play().catch(() => speak());
+        } else {
+          speak();
+        }
+      });
+
+      const x = document.createElement('button');
+      x.className   = 'remove-x';
+      x.textContent = '✕';
+      x.addEventListener('click', () => { wrap.remove(); saveButens(); updateSearch(); });
+
+      wrap.appendChild(btn);
+      wrap.appendChild(x);
+      container.appendChild(wrap);
+
+      if (save) { input.value = ''; input.focus(); saveButens(); }
+      updateSearch();
+    }
+  </script>
+</body>
+</html>
